@@ -1,4 +1,4 @@
-/** The status bar item: its text, tooltip, today's-usage cache, the loading ticker and the one-time unreachable notice. */
+/** The status bar item: its text, tooltip, today's-usage cache and the loading ticker. */
 
 import * as vscode from 'vscode'
 import { readSavedSettings } from './chatSettingsPlan.ts'
@@ -53,43 +53,6 @@ function completionsPaused(s: Session): boolean {
 
 function withWaitingHint(text: string, paused: boolean): string {
   return paused ? `${text} · waiting` : text
-}
-
-/** Scrolls the shipped README to its Troubleshooting section -- no network round trip needed for a local doc. */
-async function revealReadmeTroubleshooting(s: Session): Promise<void> {
-  const uri = vscode.Uri.joinPath(s.context.extensionUri, 'README.md')
-  const doc = await vscode.workspace.openTextDocument(uri)
-  const editor = await vscode.window.showTextDocument(doc)
-  const line = doc
-    .getText()
-    .split('\n')
-    .findIndex((l) => l.startsWith('## Troubleshooting'))
-  if (line !== -1) {
-    const pos = new vscode.Position(line, 0)
-    editor.revealRange(new vscode.Range(pos, pos), vscode.TextEditorRevealType.AtTop)
-  }
-}
-
-/** The first poll after activation failing gets one notice; every later failure (door still down, or down again) stays silent. */
-export function maybeShowUnreachableNotice(s: Session): void {
-  if (s.unreachableNoticeShown) {
-    return
-  }
-  s.unreachableNoticeShown = true
-  const urls = getDoors()
-    .map((d) => d.url)
-    .join(', ')
-  vscode.window
-    .showInformationMessage(`engined isn't reachable at ${urls}`, 'How to start it', 'Settings')
-    .then((choice) => {
-      if (choice === 'How to start it') {
-        s.background(revealReadmeTroubleshooting(s))
-      } else if (choice === 'Settings') {
-        s.background(
-          vscode.commands.executeCommand('workbench.action.openSettings', 'engined.doors'),
-        )
-      }
-    })
 }
 
 /** `vscode.ColorThemeKind` collapsed to the two palettes the SVG meters ship (a static `data:` image can't read `var(--vscode-...)`); high-contrast reads fine off its nearer light/dark base. */
@@ -167,9 +130,11 @@ export function renderStatusBar(s: Session): void {
   refreshTodayUsageIfStale(s)
   if (!s.doorReachable) {
     s.statusBarItem.text = '$(warning) engined unreachable'
+    s.statusBarItem.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground')
     s.statusBarItem.tooltip = tooltipMarkdown(s)
     return
   }
+  s.statusBarItem.backgroundColor = undefined
   if (
     s.inFlightChat !== undefined &&
     s.inFlightChat.firstTokenAt === undefined &&

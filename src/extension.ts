@@ -42,7 +42,7 @@ import { resolveRoleRow } from './routes.ts'
 import { vscodeSearchHost } from './searchHost.ts'
 import { SearchIndex } from './searchIndex.ts'
 import type { Session } from './session.ts'
-import { maybeShowUnreachableNotice, renderStatusBar, stopLoadingTimer } from './statusBar.ts'
+import { renderStatusBar, stopLoadingTimer } from './statusBar.ts'
 import { TokenCountCache } from './tokenCount.ts'
 import { callingChatForSearch } from './toolRequests.ts'
 import { registerTools } from './workspaceTools.ts'
@@ -72,7 +72,6 @@ function createSession(context: vscode.ExtensionContext): Session {
       fetchAllDoors(getDoors(), AbortSignal.timeout(DOOR_TIMEOUT_MS)).then((poll) => {
         if (poll.doorStatus.length > 0 && poll.doorStatus.every((d) => !d.reachable)) {
           log('poll failed: no configured door is reachable')
-          maybeShowUnreachableNotice(created)
         }
         return poll
       }),
@@ -126,7 +125,6 @@ function createSession(context: vscode.ExtensionContext): Session {
     pollTimer: undefined,
     sseRefreshTimer: undefined,
     doorReachable: true,
-    unreachableNoticeShown: false,
   }
   return created
 }

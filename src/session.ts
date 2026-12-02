@@ -62,8 +62,6 @@ export interface Session {
   pollTimer: ReturnType<typeof setInterval> | undefined
   sseRefreshTimer: ReturnType<typeof setTimeout> | undefined
   doorReachable: boolean
-  /** Shown once per session, on the first failed poll -- never repeated even if the door stays down. */
-  unreachableNoticeShown: boolean
 }
 
 /** Drop the loading ticker only when `flight` is the one currently shown. Omit `flight` to clear unconditionally. */
