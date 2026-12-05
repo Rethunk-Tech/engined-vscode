@@ -599,7 +599,7 @@
     "typescript": "^7.0.2"
   },
   "overrides": {
-    "minimatch": "11.0.8"
+    "minimatch": "11.0.10"
   },
   "icon": "media/icon.png"
 }
