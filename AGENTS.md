@@ -83,6 +83,6 @@ Onboarding for this extension. Operators: [HUMANS.md](HUMANS.md). What it does: 
 
 `bun test`, no VS Code host, no mocks: see [CONTRIBUTING.md](CONTRIBUTING.md) § Testing.
 
-## Gate budget
+## Gate
 
 `.gate.toml` adds the audit (`vuln`), `knip` and the vsce package listing (`bunx @vscode/vsce ls --no-dependencies`), which catches a manifest or `.vscodeignore` that would fail packaging, so it runs after the build. GitHub CI, the release check, and pre-push run `gate` (including `workflows` / actionlint).
