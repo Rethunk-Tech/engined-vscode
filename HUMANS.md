@@ -29,7 +29,7 @@ bun run build   # dist/extension.cjs
 bun run test       # bun test, no VS Code host required
 bun run typecheck
 bun run lint
-gate                # (lint, typecheck, test, build, workflows, vsce ls)
+gate                # the full local gate (`gate --list`)
 ```
 
 ## Run inside VS Code
