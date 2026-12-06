@@ -10,7 +10,7 @@ bun run setup-hooks   # lefthook install
 ## Workflow
 
 1. Make a change under `src/`.
-2. `gate` locally before opening a PR (`gate`: lint, typecheck, test, build, workflows, `vsce ls`).
+2. `gate` locally before opening a PR (`gate --list` shows the set).
 3. Conventional Commits (`feat:`, `fix:`, `chore:`, ...).
 4. Open a PR against `main` using the PR template.
 
