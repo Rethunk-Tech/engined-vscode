@@ -1,59 +1,103 @@
 /**
- * Cursor + poll for engine log follow. The door's `GET .../logs?tail=` has no
- * follow/stream, so live-follow re-fetches that dump and emits only the lines
- * past the previous window. No `vscode` import -- the Engines view owns the
- * output channel, 1s wait, and visibility stop.
+ * SSE reader for `GET /engined/v1/engines/:id/logs?follow=true&tail=N`: `line`
+ * events (`{stream, line}`), then `exit`. No `vscode` import -- the Engines
+ * view owns the output channel, abort, and visibility stop.
  */
 
-import { truncateLogLines } from './engineTree.ts'
+import { openDoorSse } from './doorClient.ts'
+import { flushSseRest, parseSseChunk } from './engineEvents.ts'
 
-/** Longest suffix of `cursor` that is a prefix of `fetched` -- the overlap of two tail windows. */
-export function advanceLogCursor(
-  cursor: readonly string[],
-  fetched: readonly string[],
-): { added: string[]; cursor: string[] } {
-  const next = [...fetched]
-  if (cursor.length === 0) {
-    return { added: next, cursor: next }
-  }
-  const max = Math.min(cursor.length, fetched.length)
-  let overlap = 0
-  for (let n = max; n > 0; n--) {
-    if (suffixIsPrefix(cursor, fetched, n)) {
-      overlap = n
-      break
-    }
-  }
-  return { added: fetched.slice(overlap), cursor: next }
+/** `GET .../logs?follow=true&tail=N` SSE body. */
+export function openEngineLogsFollow(
+  baseUrl: string,
+  id: string,
+  tail: number,
+  signal: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  return openDoorSse(
+    `${baseUrl}/engined/v1/engines/${encodeURIComponent(id)}/logs?follow=true&tail=${tail}`,
+    signal,
+  )
 }
 
-function suffixIsPrefix(cursor: readonly string[], fetched: readonly string[], n: number): boolean {
-  const start = cursor.length - n
-  for (let i = 0; i < n; i++) {
-    if (cursor[start + i] !== fetched[i]) {
-      return false
-    }
+function lineFromFrame(frame: { event: string; data: unknown }): string | undefined {
+  if (frame.event !== 'line' || frame.data === null || typeof frame.data !== 'object') {
+    return undefined
   }
-  return true
+  const { line } = frame.data as { line?: unknown }
+  return typeof line === 'string' ? line : undefined
 }
 
-export async function pollLogFollow(opts: {
-  fetch: () => Promise<string[]>
+function isExit(frame: { event: string }): boolean {
+  return frame.event === 'exit'
+}
+
+/** Reads a live logs SSE body until `exit`, abort, or the stream ends. */
+export async function followLogStream(opts: {
+  stream: ReadableStream<Uint8Array>
   onLines: (lines: readonly string[]) => void
-  wait: (ms: number) => Promise<void>
-  isActive: () => boolean
-  intervalMs: number
+  signal: AbortSignal
 }): Promise<void> {
-  let cursor: readonly string[] = []
-  while (opts.isActive()) {
-    const { added, cursor: next } = advanceLogCursor(cursor, truncateLogLines(await opts.fetch()))
-    cursor = next
+  const reader = opts.stream.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  const onAbort = () => {
+    reader.cancel().catch(() => undefined)
+  }
+  if (opts.signal.aborted) {
+    await reader.cancel().catch(() => undefined)
+    return
+  }
+  opts.signal.addEventListener('abort', onAbort, { once: true })
+  const emit = (frames: readonly { event: string; data: unknown }[]): boolean => {
+    const added: string[] = []
+    for (const frame of frames) {
+      if (isExit(frame)) {
+        if (added.length > 0) {
+          opts.onLines(added)
+        }
+        return true
+      }
+      const line = lineFromFrame(frame)
+      if (line !== undefined) {
+        added.push(line)
+      }
+    }
     if (added.length > 0) {
       opts.onLines(added)
     }
-    if (!opts.isActive()) {
-      break
+    return false
+  }
+  try {
+    try {
+      for (let r = await reader.read(); !r.done; r = await reader.read()) {
+        if (opts.signal.aborted) {
+          return
+        }
+        buffer += decoder.decode(r.value, { stream: true })
+        const parsed = parseSseChunk(buffer)
+        buffer = parsed.rest
+        if (emit(parsed.frames)) {
+          return
+        }
+      }
+      if (opts.signal.aborted) {
+        return
+      }
+      buffer += decoder.decode()
+      emit(flushSseRest(buffer).frames)
+    } catch (error) {
+      if (opts.signal.aborted) {
+        return
+      }
+      throw error
     }
-    await opts.wait(opts.intervalMs)
+  } finally {
+    opts.signal.removeEventListener('abort', onAbort)
+    try {
+      reader.releaseLock()
+    } catch {
+      // Already cancelled.
+    }
   }
 }

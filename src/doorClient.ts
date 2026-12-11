@@ -1,9 +1,4 @@
-/**
- * The only place that actually talks to the engined door over HTTP. No
- * `vscode` import: `extension.ts` supplies the URL and abort signal, which
- * keeps this file testable in isolation. `doorClient.test.ts` drives it with
- * an in-process `Bun.serve`.
- */
+/** The only place that talks to the engined door over HTTP. No `vscode` import. */
 
 import { HTTP_NOT_FOUND, HTTP_TOO_MANY_REQUESTS, MS_PER_SECOND } from './constants.ts'
 import type { Door, DoorReachability, EnginedModelInfo, EnginedModelRow } from './door.ts'
@@ -159,7 +154,17 @@ export async function fetchEngines(baseUrl: string, signal?: AbortSignal): Promi
   return res.json()
 }
 
-/** `GET /engined/v1/engines/<id>/logs`, the engine's own stdout/stderr lines -- never a prompt or reply. */
+export async function openDoorSse(
+  url: string,
+  signal: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  const res = await doorFetch(url, { signal, headers: { accept: EVENT_STREAM } })
+  if (!res.ok || res.body === null) {
+    throw new DoorHttpError(res.status, await res.text())
+  }
+  return res.body
+}
+
 export async function fetchEngineLogs(
   baseUrl: string,
   id: string,
@@ -182,7 +187,7 @@ interface EngineResources {
   graphics_bytes: number | null
 }
 
-/** `GET /engined/v1/engines/<id>/resources`. A stopped engine is 404 with `{error}`; that message is returned, not thrown, since "not running" is a normal answer here. */
+/** `GET .../resources`. A stopped engine's 404 `{error}` is returned, not thrown. */
 export async function fetchEngineResources(
   baseUrl: string,
   id: string,
@@ -260,19 +265,12 @@ export async function unholdEngine(
   await postJson(baseUrl, `/engined/v1/engines/${encodeURIComponent(id)}/unhold`, {}, signal)
 }
 
-/** `GET /engined/v1/engines/events`: the live SSE body, unparsed -- `engineEvents.ts` reads the frames out of it. */
-export async function openEngineEventsStream(
+/** `GET /engined/v1/engines/events` SSE body -- `engineEvents.ts` parses it. */
+export function openEngineEventsStream(
   baseUrl: string,
   signal: AbortSignal,
 ): Promise<ReadableStream<Uint8Array>> {
-  const res = await doorFetch(`${baseUrl}/engined/v1/engines/events`, {
-    signal,
-    headers: { accept: EVENT_STREAM },
-  })
-  if (!res.ok || res.body === null) {
-    throw new DoorHttpError(res.status, await res.text())
-  }
-  return res.body
+  return openDoorSse(`${baseUrl}/engined/v1/engines/events`, signal)
 }
 
 interface DoorResponse<T> {
@@ -455,9 +453,7 @@ async function readImageResponse(
 
 /**
  * POST an image generation (`json`) or edit (`form`). Sends `Accept: text/event-stream`.
- * Events report each `progress` line, each inline `preview`, and return the `image` event's JSON;
- * an `error` event throws. A door that answers with any other content type is the single JSON
- * body it always returned.
+ * Events report progress, preview, and the `image` JSON; `error` throws. Non-SSE is one JSON body.
  */
 export async function postImage(
   baseUrl: string,

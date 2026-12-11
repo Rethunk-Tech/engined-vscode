@@ -203,11 +203,7 @@ export function servesTokenize(row: EnginedModelRow): boolean {
   return row.serves.includes(TOKENIZE_PATH)
 }
 
-/**
- * ponytail: the door reports no output limit for undeclared llama routes (unlike
- * context_in); 8192 is a guess, and under-reporting only trims a response early
- * rather than overflowing anything.
- */
+/** Used only when a row reports no `capabilities.context_out`. */
 const FALLBACK_MAX_OUTPUT_TOKENS = 8192
 const FALLBACK_MAX_INPUT_TOKENS = 32_768
 

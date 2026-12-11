@@ -2,7 +2,7 @@
 
 import * as vscode from 'vscode'
 import { buildCopilotUsage, readChatStream } from './chatStream.ts'
-import { getReasoningEffort, getReasoningEffortByModel, getSplitOptions } from './config.ts'
+import { getReasoningEffort, getReasoningEffortByModel } from './config.ts'
 import { describeError } from './describeError.ts'
 import type { EnginedModelInfo } from './door.ts'
 import { servesTokenize } from './door.ts'
@@ -92,7 +92,6 @@ export class EnginedChatProvider implements vscode.LanguageModelChatProvider<Eng
       toolChoiceRequired: options.toolMode === vscode.LanguageModelChatToolMode.Required,
       reasoningEffort: getReasoningEffort(),
       reasoningEffortByModel: getReasoningEffortByModel(),
-      split: getSplitOptions(),
     })
     if (hadTools) {
       const print: FingerprintInput = {

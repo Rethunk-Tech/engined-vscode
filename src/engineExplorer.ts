@@ -10,7 +10,7 @@ import * as vscode from 'vscode'
 import { runInBackground } from './background.ts'
 import { cancellationSignal } from './cancellation.ts'
 import type { CompletionEngineContention } from './completions.ts'
-import { DOOR_TIMEOUT_MS, MS_PER_SECOND } from './constants.ts'
+import { DOOR_TIMEOUT_MS } from './constants.ts'
 import { describeError } from './describeError.ts'
 import { copyFixText, type Door, type EnginedModelRow } from './door.ts'
 import { fetchEngineLogs, fetchEngineResources, fetchEngines, stopEngine } from './doorClient.ts'
@@ -28,7 +28,7 @@ import {
   toEngineNodes,
   truncateLogLines,
 } from './engineTree.ts'
-import { pollLogFollow } from './logFollow.ts'
+import { followLogStream, openEngineLogsFollow } from './logFollow.ts'
 import { obtainEngine } from './obtainEngine.ts'
 
 const LOG_TAIL = 500
@@ -49,7 +49,6 @@ export class EngineExplorer implements vscode.TreeDataProvider<EngineTreeItem> {
   readonly #log: (line: string) => void
   readonly #logChannels = new Map<string, vscode.OutputChannel>()
   readonly #logFollows = new Map<string, AbortController>()
-  #viewVisible: boolean
   readonly #getDoors: () => Door[]
   readonly #getRows: () => readonly EnginedModelRow[]
   readonly #setMessage: (text: string | undefined) => void
@@ -63,7 +62,6 @@ export class EngineExplorer implements vscode.TreeDataProvider<EngineTreeItem> {
     setMessage: (text: string | undefined) => void
     onRefreshed?: () => void
   }) {
-    this.#viewVisible = true
     this.#heldIds = deps.heldIds
     this.#log = deps.log
     this.#getDoors = deps.getDoors
@@ -89,9 +87,8 @@ export class EngineExplorer implements vscode.TreeDataProvider<EngineTreeItem> {
     }
   }
 
-  /** Follow-logs polls only while the Engines view is shown; hiding or closing it aborts every follow. */
+  /** Follow-logs runs only while the Engines view is shown; hiding or closing it aborts every follow. */
   setViewVisible(visible: boolean): void {
-    this.#viewVisible = visible
     if (!visible) {
       for (const controller of this.#logFollows.values()) {
         controller.abort()
@@ -269,14 +266,9 @@ export class EngineExplorer implements vscode.TreeDataProvider<EngineTreeItem> {
     ac: AbortController,
   ): Promise<void> {
     try {
-      await pollLogFollow({
-        fetch: () =>
-          fetchEngineLogs(
-            node.door.url,
-            node.rawId,
-            LOG_TAIL,
-            AbortSignal.any([ac.signal, AbortSignal.timeout(DOOR_TIMEOUT_MS)]),
-          ),
+      const stream = await openEngineLogsFollow(node.door.url, node.rawId, LOG_TAIL, ac.signal)
+      await followLogStream({
+        stream,
         onLines: (lines) => {
           if (ac.signal.aborted) {
             return
@@ -285,9 +277,7 @@ export class EngineExplorer implements vscode.TreeDataProvider<EngineTreeItem> {
             channel.appendLine(line)
           }
         },
-        wait: (ms) => waitUntilAborted(ms, ac.signal),
-        isActive: () => this.#viewVisible && !ac.signal.aborted,
-        intervalMs: MS_PER_SECOND,
+        signal: ac.signal,
       })
     } catch (error) {
       if (ac.signal.aborted) {
@@ -338,24 +328,6 @@ export class EngineExplorer implements vscode.TreeDataProvider<EngineTreeItem> {
     }
     await this.refresh()
   }
-}
-
-function waitUntilAborted(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve) => {
-    if (signal.aborted) {
-      resolve()
-      return
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort)
-      resolve()
-    }, ms)
-    const onAbort = () => {
-      clearTimeout(timer)
-      resolve()
-    }
-    signal.addEventListener('abort', onAbort, { once: true })
-  })
 }
 
 export function copyFixCommand(fix: string | undefined): Thenable<void> {

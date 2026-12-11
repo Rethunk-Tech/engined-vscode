@@ -1,47 +1,100 @@
 import { describe, expect, test } from 'bun:test'
-import { MS_PER_SECOND } from './constants.ts'
-import { advanceLogCursor, pollLogFollow } from './logFollow.ts'
+import { followLogStream, openEngineLogsFollow } from './logFollow.ts'
 
-describe('log follow cursor and poll', () => {
-  test('emits only lines past the previous tail window and waits on the injected clock', async () => {
-    const cases: { cursor: string[]; fetched: string[]; added: string[] }[] = [
-      { cursor: [], fetched: ['a', 'b'], added: ['a', 'b'] },
-      { cursor: ['a', 'b'], fetched: ['a', 'b'], added: [] },
-      { cursor: ['a', 'b'], fetched: ['a', 'b', 'c'], added: ['c'] },
-      { cursor: ['a', 'b', 'c'], fetched: ['b', 'c', 'd'], added: ['d'] },
-      { cursor: ['a', 'b', 'c'], fetched: ['x', 'y'], added: ['x', 'y'] },
-    ]
-    for (const row of cases) {
-      expect(advanceLogCursor(row.cursor, row.fetched)).toEqual({
-        added: row.added,
-        cursor: row.fetched,
-      })
-    }
+function sseBody(frames: string): ReadableStream<Uint8Array> {
+  const bytes = new TextEncoder().encode(frames)
+  return new ReadableStream({
+    start(controller) {
+      controller.enqueue(bytes)
+      controller.close()
+    },
+  })
+}
 
-    const dumps = [
-      ['a', 'b'],
-      ['a', 'b', 'c'],
-      ['b', 'c', 'd'],
-    ]
-    let polls = 0
-    const written: string[] = []
-    const waits: number[] = []
-    await pollLogFollow({
-      fetch: async () => {
-        const lines = dumps[polls]
-        polls += 1
-        return lines ?? []
+function hangingAfter(first: string): {
+  stream: ReadableStream<Uint8Array>
+  cancelled: () => boolean
+} {
+  let cancelled = false
+  const bytes = new TextEncoder().encode(first)
+  return {
+    cancelled: () => cancelled,
+    stream: new ReadableStream({
+      start(controller) {
+        controller.enqueue(bytes)
       },
+      cancel() {
+        cancelled = true
+      },
+    }),
+  }
+}
+
+describe('followLogStream', () => {
+  test('emits line-event text and stops at exit', async () => {
+    const written: string[] = []
+    await followLogStream({
+      stream: sseBody(
+        [
+          'event: line',
+          'data: {"stream":"stdout","line":"a"}',
+          '',
+          'event: line',
+          'data: {"stream":"stderr","line":"b"}',
+          '',
+          'event: exit',
+          'data: {"exitCode":0}',
+          '',
+          '',
+        ].join('\n'),
+      ),
       onLines: (lines) => {
         written.push(...lines)
       },
-      wait: async (ms) => {
-        waits.push(ms)
-      },
-      isActive: () => polls < dumps.length,
-      intervalMs: MS_PER_SECOND,
+      signal: new AbortController().signal,
     })
-    expect(written).toEqual(['a', 'b', 'c', 'd'])
-    expect(waits).toEqual([MS_PER_SECOND, MS_PER_SECOND])
+    expect(written).toEqual(['a', 'b'])
+  })
+
+  test('abort cancels the stream and emits no further lines', async () => {
+    const ac = new AbortController()
+    const hanging = hangingAfter('event: line\ndata: {"stream":"stdout","line":"a"}\n\n')
+    const written: string[] = []
+    const done = followLogStream({
+      stream: hanging.stream,
+      onLines: (lines) => {
+        written.push(...lines)
+        ac.abort()
+      },
+      signal: ac.signal,
+    })
+    await done
+    expect(written).toEqual(['a'])
+    expect(hanging.cancelled()).toBe(true)
+  })
+
+  test('openEngineLogsFollow requests follow=true and the tail', async () => {
+    let href = ''
+    const server = Bun.serve({
+      port: 0,
+      fetch(req) {
+        href = new URL(req.url).pathname + new URL(req.url).search
+        return new Response('event: exit\ndata: {}\n\n', {
+          headers: { 'content-type': 'text/event-stream' },
+        })
+      },
+    })
+    try {
+      const stream = await openEngineLogsFollow(
+        `http://127.0.0.1:${server.port}`,
+        'a/b',
+        10,
+        new AbortController().signal,
+      )
+      await stream.cancel()
+      expect(href).toBe(`/engined/v1/engines/${encodeURIComponent('a/b')}/logs?follow=true&tail=10`)
+    } finally {
+      server.stop(true)
+    }
   })
 })
