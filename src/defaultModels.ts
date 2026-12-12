@@ -10,14 +10,7 @@ import type { EnginedModelRow } from './door.ts'
 import { isLocalEgress } from './status.ts'
 
 export type ModelRole =
-  | 'image'
-  | 'ocr'
-  | 'vision'
-  | 'completion'
-  | 'speech'
-  | 'transcription'
-  | 'embedding'
-  | 'rerank'
+  'image' | 'ocr' | 'vision' | 'completion' | 'speech' | 'transcription' | 'embedding' | 'rerank'
 
 /** The door path each role needs. `image` also covers edits -- a caller building an edit passes that path explicitly. */
 export const ROLE_PATH: Record<ModelRole, string> = {
