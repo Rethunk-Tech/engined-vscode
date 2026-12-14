@@ -1,3 +1,6 @@
+# README.md, LICENSE and CHANGELOG.md ship in the .vsix that the vsce gate lists, and docs/settings.md is read by a test.
+inert = ["AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "HUMANS.md", "SECURITY.md", "docs/polling.md", "docs/reasoning-effort.md", "docs/tools.md", ".github/ISSUE_TEMPLATE/**", ".github/pull_request_template.md"]
+
 # Detection has no bun audit convention; this is the shared audit-bun script CI's setup-bun run-audit runs.
 [gates.vuln]
 run = '[ -n "$CI" ] || bun /usr/local/src/com.github/Rethunk-Tech/gh-actions/audit-bun/audit.ts'
