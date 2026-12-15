@@ -10,9 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Engine log follow uses the door's live `GET .../logs?follow=true` SSE stream instead of re-fetching the dump.
 
+### Removed
+
+- The settings `engined.chat.splitChunkChars` and `engined.chat.splitAboveChars`: the extension no longer splits long user messages; the door does that when the route sets `split_messages`.
+- The extension's local log-follow, `context_out` and prompt-split workarounds, now covered by the door.
+
 ### Fixed
 
-- Long user messages are no longer split in the extension; the door does that when the route sets `split_messages`.
 - The VSIX no longer ships repo tooling config (`.gate.toml`, `canon.toml`, `knip.json` and friends) or `tsconfig.tsbuildinfo`.
 - README and HUMANS.md: one install line, the real VS Code minimum (1.146.0), and `gate` in place of a `bun run ci` script that does not exist.
 
