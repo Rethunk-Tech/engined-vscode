@@ -26,8 +26,8 @@ function copyFixRef(fix: string | undefined): string | undefined {
   return line.startsWith('engined ') ? line : undefined
 }
 
-test('isAllowedDoorUrl never throws and agrees with URL parse', () => {
-  fc.assert(
+test('isAllowedDoorUrl never throws and agrees with URL parse', async () => {
+  await fc.assert(
     fc.property(fc.string(), (url) => {
       let allowed = false
       try {
@@ -41,16 +41,16 @@ test('isAllowedDoorUrl never throws and agrees with URL parse', () => {
   )
 })
 
-test('isAllowedDoorUrl accepts http(s) web URLs', () => {
-  fc.assert(
+test('isAllowedDoorUrl accepts http(s) web URLs', async () => {
+  await fc.assert(
     fc.property(fc.webUrl({ validSchemes: ['http', 'https'] }), (url) => {
       expect(isAllowedDoorUrl(url)).toBe(true)
     }),
   )
 })
 
-test('copyFixText agrees with the C0-stripped engined-prefix rule and is idempotent', () => {
-  fc.assert(
+test('copyFixText agrees with the C0-stripped engined-prefix rule and is idempotent', async () => {
+  await fc.assert(
     fc.property(fc.option(fc.string(), { nil: undefined }), (fix) => {
       const out = copyFixText(fix)
       expect(out).toBe(copyFixRef(fix))
@@ -59,16 +59,16 @@ test('copyFixText agrees with the C0-stripped engined-prefix rule and is idempot
   )
 })
 
-test('copyFixText rejects any string that contains a C0 or DEL byte', () => {
-  fc.assert(
+test('copyFixText rejects any string that contains a C0 or DEL byte', async () => {
+  await fc.assert(
     fc.property(fc.string(), delOrCtl, fc.string(), (left, ctl, right) => {
       expect(copyFixText(left + ctl + right)).toBeUndefined()
     }),
   )
 })
 
-test('copyFixText keeps a trimmed engined command with a non-space argument', () => {
-  fc.assert(
+test('copyFixText keeps a trimmed engined command with a non-space argument', async () => {
+  await fc.assert(
     fc.property(
       fc.nat({ max: 4 }).map((n) => ' '.repeat(n)),
       commandArg,

@@ -10,8 +10,8 @@ function tokensOrThrow(data: unknown): { ok: true; tokens: number } | { ok: fals
   }
 }
 
-test('parseTokenizeReply returns any finite tokens field, extra keys ignored', () => {
-  fc.assert(
+test('parseTokenizeReply returns any finite tokens field, extra keys ignored', async () => {
+  await fc.assert(
     fc.property(
       fc.double({ noNaN: true, noDefaultInfinity: true }),
       fc.dictionary(fc.string(), fc.jsonValue()),
@@ -22,8 +22,8 @@ test('parseTokenizeReply returns any finite tokens field, extra keys ignored', (
   )
 })
 
-test('parseTokenizeReply throws unless tokens is a finite number', () => {
-  fc.assert(
+test('parseTokenizeReply throws unless tokens is a finite number', async () => {
+  await fc.assert(
     fc.property(fc.jsonValue(), (data) => {
       const record = data !== null && typeof data === 'object' && !Array.isArray(data)
       const tokens = record ? (data as { tokens?: unknown }).tokens : undefined
