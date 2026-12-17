@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { copyFixText, isAllowedDoorUrl } from './door.ts'
 
 const ASCII_C0_MAX = 0x1f
