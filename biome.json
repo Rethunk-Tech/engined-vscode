@@ -47,6 +47,8 @@
       },
       "preset": "all",
       "style": {
+        "useConsistentTypeDefinitions": { "level": "on", "options": { "style": "type" } },
+        "noJsxLiterals": "off",
         "useNamedCaptureGroup": "off",
         "useUnicodeRegex": "off",
         "noExportedImports": "off",
@@ -147,6 +149,7 @@
         "noReactNativeRawText": "off"
       },
       "suspicious": {
+        "noArrayIndexKey": "off",
         "noExplicitAny": "error",
         "noBitwiseOperators": "off",
         "noReactSpecificProps": "off",
