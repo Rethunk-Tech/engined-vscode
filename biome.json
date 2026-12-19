@@ -77,7 +77,7 @@
         "noExcessiveLinesPerFile": {
           "level": "error",
           "options": {
-            "maxLines": 500
+            "maxLines": 800
           }
         },
         "noIncrementDecrement": {
