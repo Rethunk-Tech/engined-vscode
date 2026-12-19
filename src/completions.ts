@@ -46,7 +46,7 @@ const SUFFIX_LIMIT = 2000
 const MAX_TOKENS = 64
 const STOP = ['\n']
 
-interface CompletionsRequestBody {
+type CompletionsRequestBody = {
   model: string
   prompt: string
   suffix: string
@@ -94,7 +94,7 @@ export function extractCompletionText(reply: unknown): string | undefined {
   return trimmed === '' ? undefined : trimmed
 }
 
-interface CompletionUsage {
+type CompletionUsage = {
   promptTokens?: number
   completionTokens?: number
 }
@@ -103,7 +103,7 @@ interface CompletionUsage {
  * One engines-list row's id and `roles`, enough to tell whether the
  * completion model is queued behind another job.
  */
-export interface CompletionEngineContention {
+export type CompletionEngineContention = {
   id: string
   roles?: readonly { active: number; waiting: number; model?: string }[]
 }
@@ -158,7 +158,7 @@ export function completionWaitingBehind(
 const COMMON_LINE_COMMENT_PREFIXES = ['//', '--', '#', ';'] as const
 
 /** Line and block tokens from a VS Code language configuration, when the host found one. */
-export interface CompletionCommentTokens {
+export type CompletionCommentTokens = {
   lineComment?: string
   blockComment?: readonly [string, string]
 }

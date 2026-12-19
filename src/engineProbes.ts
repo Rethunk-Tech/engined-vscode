@@ -1,6 +1,6 @@
 /** Failing translation/rerank probe text for an Engines row. No `vscode` import. */
 
-export interface EngineProbe {
+export type EngineProbe = {
   address: string
   kind: 'translation' | 'rerank'
   quality: boolean

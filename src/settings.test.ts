@@ -4,7 +4,7 @@ import { join } from 'node:path'
 
 const ROOT = join(import.meta.dir, '..')
 
-interface ConfigProperty {
+type ConfigProperty = {
   default: unknown
 }
 

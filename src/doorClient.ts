@@ -94,7 +94,7 @@ function delay(ms: number, signal?: AbortSignal): Promise<void> {
   })
 }
 
-interface ModelsPoll {
+type ModelsPoll = {
   /** The chat-answerable subset -- what the `LanguageModelChatProvider` reports. */
   chatModels: EnginedModelInfo[]
   /** Every answerable row, chat or not -- what a tool or the completions picker chooses from. */
@@ -182,7 +182,7 @@ export async function fetchEngineLogs(
   return body.lines ?? []
 }
 
-interface EngineResources {
+type EngineResources = {
   memory_bytes: number | null
   graphics_bytes: number | null
 }
@@ -230,7 +230,7 @@ export async function postTokenize(
   )
 }
 
-interface StartRow {
+type StartRow = {
   address: string
   engine: string
   upstream: string | null
@@ -273,7 +273,7 @@ export function openEngineEventsStream(
   return openDoorSse(`${baseUrl}/engined/v1/engines/events`, signal)
 }
 
-interface DoorResponse<T> {
+type DoorResponse<T> = {
   data: T
   headers: Headers
 }
@@ -385,7 +385,7 @@ export async function postRerank(
   return data.results
 }
 
-export interface UsageRow {
+export type UsageRow = {
   date: string
   route: string
   requests: number

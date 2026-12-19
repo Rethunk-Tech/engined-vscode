@@ -15,7 +15,7 @@ export function searchableRows<T extends { egress?: string }>(
   return rows.filter((row) => allowRemote || isLocalEgress(row.egress))
 }
 
-export interface TextChunk {
+export type TextChunk = {
   path: string
   /** 0-indexed, inclusive. */
   startLine: number
@@ -90,7 +90,7 @@ export function cosineSimilarity(a: readonly number[], b: readonly number[]): nu
   return dot / Math.sqrt(magA * magB)
 }
 
-interface ScoredEntry<T> {
+type ScoredEntry<T> = {
   item: T
   score: number
 }
@@ -107,12 +107,12 @@ export function topK<T>(
     .slice(0, k)
 }
 
-interface IndexedFile {
+type IndexedFile = {
   path: string
   mtime: number
 }
 
-interface IndexUpdatePlan {
+type IndexUpdatePlan = {
   /** New or changed-mtime files needing an (re-)embed. */
   toEmbed: string[]
   /** Indexed files that no longer exist in the workspace. */
@@ -131,7 +131,7 @@ export function planIndexUpdate(
   return { toEmbed, toRemove }
 }
 
-export interface RerankResult {
+export type RerankResult = {
   index: number
   score?: number
 }

@@ -17,18 +17,18 @@ export type PlainMessagePart =
   | { type: 'toolCall'; id: string; name: string; arguments: unknown }
   | { type: 'toolResult'; toolCallId: string; text: string }
 
-export interface PlainMessage {
+export type PlainMessage = {
   role: 'user' | 'assistant'
   parts: PlainMessagePart[]
 }
 
-interface PlainTool {
+type PlainTool = {
   name: string
   description: string
   inputSchema?: unknown
 }
 
-interface ChatRequestOptions {
+type ChatRequestOptions = {
   tools?: PlainTool[]
   /** `true` when the caller's `toolMode` is `Required`; `false`/absent maps to no `tool_choice`. */
   toolChoiceRequired?: boolean
@@ -36,26 +36,26 @@ interface ChatRequestOptions {
   reasoningEffortByModel: Record<string, ReasoningLevel>
 }
 
-interface OpenAiContentPart {
+type OpenAiContentPart = {
   type: 'text' | 'image_url'
   text?: string
   image_url?: { url: string }
 }
 
-interface OpenAiToolCall {
+type OpenAiToolCall = {
   id: string
   type: 'function'
   function: { name: string; arguments: string }
 }
 
-interface OpenAiMessage {
+type OpenAiMessage = {
   role: 'user' | 'assistant' | 'tool'
   content?: string | OpenAiContentPart[]
   tool_calls?: OpenAiToolCall[]
   tool_call_id?: string
 }
 
-interface OpenAiChatRequestBody {
+type OpenAiChatRequestBody = {
   model: string
   messages: OpenAiMessage[]
   stream: true

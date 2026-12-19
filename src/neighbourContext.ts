@@ -6,7 +6,7 @@
  * caller-priority order (visible editors first, then recently active docs).
  */
 
-export interface NeighbourCandidate {
+export type NeighbourCandidate = {
   /** Workspace-relative path, as engined's `ExtraFile.filename` expects. */
   filename: string
   scheme: string
@@ -15,7 +15,7 @@ export interface NeighbourCandidate {
   cursorOffset?: number
 }
 
-export interface ExtraFile {
+export type ExtraFile = {
   filename: string
   text: string
 }

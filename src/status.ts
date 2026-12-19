@@ -41,12 +41,12 @@ export function formatSeconds(ms: number): string {
   return seconds >= 10 ? `${Math.round(seconds)}s` : `${seconds.toFixed(1)}s`
 }
 
-interface RouteHeaders {
+type RouteHeaders = {
   route?: string
   egress?: string
 }
 
-interface RouteFallback {
+type RouteFallback = {
   id: string
   egress?: string
 }
@@ -66,7 +66,7 @@ export function resolveRoute(
   }
 }
 
-export interface CallRecord {
+export type CallRecord = {
   route: string
   egress: string | undefined
   /** When this call finished; `searchConfirmationMessage` treats a stale lastChatCall as unknown. */
@@ -130,7 +130,7 @@ export function hasExceededLoadingThreshold(
   return nowMs - startedAtMs >= thresholdMs
 }
 
-interface DefaultModelLine {
+type DefaultModelLine = {
   /** e.g. "Image" */
   label: string
   /** The resolved row's `display_name ?? id`; `undefined` when nothing installed qualifies for the role. */
@@ -141,7 +141,7 @@ interface DefaultModelLine {
   unusableConfigured?: string
 }
 
-interface DoorLine {
+type DoorLine = {
   name: string
   url: string
   reachable: boolean
@@ -149,7 +149,7 @@ interface DoorLine {
 }
 
 /** `/engined/v1/usage?days=1` folded to what the popup shows -- `extension.ts` caches/refreshes this, never blocking a render. */
-export interface TodayUsage {
+export type TodayUsage = {
   requests: number
   promptTokens?: number
   completionTokens?: number
@@ -159,7 +159,7 @@ export interface TodayUsage {
 /** `vscode.ColorThemeKind`, collapsed to the two palettes a static SVG meter needs (a high-contrast theme reads fine off the dark palette). */
 export type ThemeKind = 'light' | 'dark'
 
-interface TooltipInput {
+type TooltipInput = {
   /** One entry per configured `engined.doors` door. */
   doors: readonly DoorLine[]
   modelCount: number
@@ -313,7 +313,7 @@ function doorRow(d: DoorLine): string {
 // --- calls table (one table, calls as columns) ----------------------------
 
 /** A named call column -- only entries whose `call` is defined become a column. */
-interface CallColumn {
+type CallColumn = {
   label: string
   call: CallRecord
 }

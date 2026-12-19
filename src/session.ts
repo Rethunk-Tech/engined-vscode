@@ -14,21 +14,21 @@ import type { CallRecord, TodayUsage } from './status.ts'
 import type { TokenCountCache } from './tokenCount.ts'
 
 /** One events connection per door, keyed by door name -- each reconnects independently. */
-export interface DoorSseState {
+export type DoorSseState = {
   abort?: AbortController
   attempt: number
   connected: boolean
   reconnectTimer?: ReturnType<typeof setTimeout>
 }
 
-export interface InFlightChat {
+export type InFlightChat = {
   modelId: string
   startedAt: number
   promptTokenEstimate: number
   firstTokenAt?: number
 }
 
-export interface Session {
+export type Session = {
   readonly context: vscode.ExtensionContext
   readonly output: vscode.OutputChannel
   readonly statusBarItem: vscode.StatusBarItem

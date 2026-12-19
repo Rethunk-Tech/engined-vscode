@@ -35,7 +35,7 @@ import {
 } from './toolRequests.ts'
 
 /** What the tools need from the activation module: they stay free of its module state. */
-interface ToolHost {
+type ToolHost = {
   log: (line: string) => void
   resolveRoleRow: (role: ModelRole, path?: string) => EnginedModelRow
   searchIndex: () => SearchIndex
@@ -174,7 +174,7 @@ function toolError(error: unknown): vscode.LanguageModelToolResult {
   ])
 }
 
-interface GenerateImageInput {
+type GenerateImageInput = {
   prompt: string
   outputPath: string
   size?: string
@@ -297,7 +297,7 @@ function buildEditForm(form: {
   return data
 }
 
-interface ReadImageInput {
+type ReadImageInput = {
   path: string
   mode: 'ocr' | 'describe'
   question?: string
@@ -345,7 +345,7 @@ const readImageTool: vscode.LanguageModelTool<ReadImageInput> = {
   },
 }
 
-interface TranscribeInput {
+type TranscribeInput = {
   path: string
   translate?: boolean
 }
@@ -409,7 +409,7 @@ async function speakVoiceFile(voice: string | undefined): Promise<string | undef
   return vscode.workspace.asRelativePath(vscode.Uri.file(absolute), false)
 }
 
-interface SpeakInput {
+type SpeakInput = {
   text: string
   outputPath: string
   voice?: string
@@ -448,7 +448,7 @@ const speakTool: vscode.LanguageModelTool<SpeakInput> = {
   },
 }
 
-interface SearchInput {
+type SearchInput = {
   query: string
   maxResults?: number
 }

@@ -17,12 +17,12 @@ const IMAGE_SIDE_STEP = 8
 
 export class ToolRouteError extends Error {}
 
-interface ImageGenerationRequest {
+type ImageGenerationRequest = {
   path: '/openai/v1/images/generations'
   body: { model: string; prompt: string; size?: string; response_format: 'b64_json' }
 }
 
-interface ImageEditRequest {
+type ImageEditRequest = {
   path: '/openai/v1/images/edits'
   form: { model: string; prompt: string; image: Blob; response_format: 'b64_json' }
 }
@@ -70,7 +70,7 @@ export function buildImageRequest(
   }
 }
 
-interface ReadImageRequest {
+type ReadImageRequest = {
   model: string
   messages: [
     {
@@ -105,7 +105,7 @@ export function buildReadImageRequest(
   }
 }
 
-interface TranscribeRequest {
+type TranscribeRequest = {
   path: '/openai/v1/audio/transcriptions' | '/openai/v1/audio/translations'
   form: { model: string; file: Blob }
 }
@@ -137,7 +137,7 @@ export function buildTranscribeRequest(
   }
 }
 
-interface SpeakRequest {
+type SpeakRequest = {
   path: '/openai/v1/audio/speech'
   body: { model: string; input: string; voice?: string }
 }
@@ -169,7 +169,7 @@ export function checkToolReadSize(size: number | undefined): void {
 
 const VOICE_EXTENSIONS = ['wav', 'mp3', 'flac', 'ogg', 'oga', 'opus', 'm4a', 'aac', 'webm']
 
-interface WorkspaceFiles {
+type WorkspaceFiles = {
   roots: readonly string[]
   /** Size in bytes of a regular file, or `undefined` when there is none. Never reads the content. */
   fileSize: (absolutePath: string) => Promise<number | undefined>
@@ -314,7 +314,7 @@ export async function requestSpeech(
 }
 
 /** The workspace file a tool will read or write, as `prepareInvocation` shows it. */
-export interface ConfirmationTarget {
+export type ConfirmationTarget = {
   /** Workspace-relative path. */
   path: string
   /** True when the tool writes to `path` and a file is already there. */

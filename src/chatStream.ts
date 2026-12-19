@@ -7,13 +7,13 @@ import { flushSseRest, parseSseChunk } from './engineEvents.ts'
  * `bun test` can replay a recorded stream without an extension host.
  */
 
-interface ToolCallDelta {
+type ToolCallDelta = {
   index?: number
   id?: string
   function?: { name?: string; arguments?: string }
 }
 
-interface ChatChunk {
+type ChatChunk = {
   choices?: {
     delta?: {
       content?: string
@@ -29,14 +29,14 @@ interface ChatChunk {
   engined?: { cost_usd?: number }
 }
 
-interface StitchedToolCall {
+type StitchedToolCall = {
   id: string
   name: string
   /** Parsed from the stitched JSON string; `{}` when the stream sent no arguments. Invalid JSON is dropped, not returned. */
   arguments: Record<string, unknown> | undefined
 }
 
-interface ChatUsage {
+type ChatUsage = {
   promptTokens?: number
   completionTokens?: number
   costUsd?: number
@@ -44,7 +44,7 @@ interface ChatUsage {
   cachedTokens?: number
 }
 
-interface StreamSink {
+type StreamSink = {
   text: (delta: string) => void
   /** The final chunk's `usage` (from `stream_options.include_usage`), when the stream carried one. */
   usage?: (usage: ChatUsage) => void
@@ -52,7 +52,7 @@ interface StreamSink {
   invalidToolCall?: (name: string) => void
 }
 
-interface ToolCallSlot {
+type ToolCallSlot = {
   id: string
   name: string
   args: string
@@ -98,7 +98,7 @@ function parseArgs(json: string): Record<string, unknown> | undefined {
 }
 
 /** The OpenAI usage shape Copilot's extension-model endpoint reads off a `LanguageModelDataPart` with mimeType `'usage'` (`CustomDataPartMimeTypes.Usage`). */
-interface CopilotUsage {
+type CopilotUsage = {
   prompt_tokens: number
   completion_tokens: number
   total_tokens: number

@@ -9,7 +9,7 @@ import { serializeModels, serializeRows } from './door.ts'
 
 const CONSECUTIVE_FAILURES_TO_EMPTY = 3
 
-export interface ModelsPoll {
+export type ModelsPoll = {
   chatModels: EnginedModelInfo[]
   rows: EnginedModelRow[]
   /** One entry per configured door, in the caller's own order. */

@@ -13,17 +13,17 @@ import { postEmbeddings, postRerank } from './doorClient.ts'
 import { gitIgnored } from './gitIgnore.ts'
 import { resolveWorkspacePath } from './pathGuard.ts'
 
-export interface HostUri {
+export type HostUri = {
   readonly fsPath: string
 }
 
-interface HostStat {
+type HostStat = {
   isFile: boolean
   size: number
   mtime: number
 }
 
-export interface SearchHost {
+export type SearchHost = {
   joinPath(base: HostUri, name: string): HostUri
   readFile(uri: HostUri): Promise<Uint8Array>
   writeFile(uri: HostUri, data: Uint8Array): Promise<void>

@@ -6,7 +6,7 @@
  */
 
 /** One configured `engined.doors` entry. */
-export interface Door {
+export type Door = {
   name: string
   url: string
 }
@@ -88,7 +88,7 @@ export function qualifyId(doorName: string, rawId: string, doorCount: number): s
   return doorCount > 1 ? `${doorName}/${rawId}` : rawId
 }
 
-export interface DoorReachability {
+export type DoorReachability = {
   door: Door
   reachable: boolean
   /** engined's `config_error` from the engines list: the door answers, but the operator's config did not load. Never set on an unreachable door. */
@@ -138,7 +138,7 @@ export function qualifiedEngineIds(
 }
 
 /** The wire shape of one `GET /openai/v1/models` row (engined `ModelRow`), before it is qualified against a door. */
-interface RawModelRow {
+type RawModelRow = {
   id: string
   object?: 'model'
   created?: number
@@ -176,12 +176,12 @@ export interface EnginedModelRow extends RawModelRow {
   door: Door
 }
 
-interface ModelsResponse {
+type ModelsResponse = {
   data: RawModelRow[]
 }
 
 /** The plain shape the adapter turns into `vscode.LanguageModelChatInformation`. */
-export interface EnginedModelInfo {
+export type EnginedModelInfo = {
   id: string
   name: string
   family: string

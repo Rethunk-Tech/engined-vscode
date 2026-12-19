@@ -17,7 +17,7 @@ import { unreachable } from './unreachable.ts'
  * `model`, when the door sends it, is the resident GGUF id, or the head of
  * the queue when `active` is still zero.
  */
-interface EngineRole {
+type EngineRole = {
   role: string
   active: number
   waiting: number
@@ -25,11 +25,11 @@ interface EngineRole {
 }
 
 /** One route this engine declares it can serve. `model` is that route's addressable id. */
-interface EngineCapability {
+type EngineCapability = {
   model?: string
 }
 
-interface EngineRow {
+type EngineRow = {
   id: string
   kind: string
   state: string
@@ -69,7 +69,7 @@ interface EngineRow {
   missing?: boolean
 }
 
-interface DiscoveryFinding {
+type DiscoveryFinding = {
   kind: 'duplicate' | 'retired'
   route: string
   fix: string
@@ -80,14 +80,14 @@ interface DiscoveryFinding {
  * by engine id. `models` counts what the provider listed; the tooltip's
  * model-id line stays the engine's `capabilities` summary.
  */
-interface DiscoveryStatus {
+type DiscoveryStatus = {
   fetched_at?: string
   last_error?: string
   models: number
   findings: DiscoveryFinding[]
 }
 
-export interface EnginesListResponse {
+export type EnginesListResponse = {
   engines?: EngineRow[]
   /**
    * Parse error from the most recent failed config reload. The previous
@@ -100,7 +100,7 @@ export interface EnginesListResponse {
 }
 
 /** Text for the door-group parent. Empty when the list carries no `config_error`. */
-export interface DoorGroupNote {
+export type DoorGroupNote = {
   description?: string
   tooltip?: string
 }
@@ -119,7 +119,7 @@ export function doorGroupNote(response: EnginesListResponse | undefined): DoorGr
 }
 
 /** One door's engines-list outcome: the fetch failed (`failure`), or it answered, possibly with a `config_error`. */
-export interface DoorListOutcome {
+export type DoorListOutcome = {
   name: string
   url: string
   failure?: string
@@ -217,7 +217,7 @@ function noteFor(category: EngineCategory, fix: string | undefined): string | un
   }
 }
 
-export interface EngineNode {
+export type EngineNode = {
   /** Qualified against `door` -- plain with one door, `<door name>/<engine id>` with more than one. */
   id: string
   /** The door's own engine id, unqualified -- what a resources/logs/stop/hold call must send. */

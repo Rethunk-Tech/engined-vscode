@@ -16,7 +16,7 @@ function addKnown(total: number | undefined, addend: number | undefined): number
   return addend === undefined ? total : (total ?? 0) + addend
 }
 
-interface UsageTotals {
+type UsageTotals = {
   requests: number
   ok: number
   failed: number
@@ -130,7 +130,7 @@ function mdTable(headers: readonly string[], rows: readonly (readonly string[])[
   return [header, sep, body].join('\n')
 }
 
-interface Entry {
+type Entry = {
   door: string
   row: UsageRow
 }

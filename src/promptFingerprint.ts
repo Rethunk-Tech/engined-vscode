@@ -8,14 +8,14 @@ import { createHash } from 'node:crypto'
 
 const HASH_LENGTH = 8
 
-export interface FingerprintInput {
+export type FingerprintInput = {
   /** Each outgoing message serialized exactly as it is sent. */
   messages: readonly string[]
   /** The outgoing tools array serialized exactly as it is sent. */
   tools: string
 }
 
-interface Fingerprint {
+type Fingerprint = {
   messageCount: number
   totalChars: number
   toolsHash: string

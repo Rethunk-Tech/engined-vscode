@@ -7,14 +7,14 @@
 
 import { BYTES_PER_KIB } from './constants.ts'
 
-interface SseFrame {
+type SseFrame = {
   event: string
   /** The parsed JSON payload, or the raw string when it did not parse as JSON. */
   data: unknown
 }
 
 /** One `parseSseChunk` call's result: the frames it found, and the leftover text to prepend to the next chunk. */
-interface SseParseResult {
+type SseParseResult = {
   frames: SseFrame[]
   rest: string
 }

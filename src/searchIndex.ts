@@ -37,14 +37,14 @@ interface IndexEntry extends TextChunk {
   vector: number[]
 }
 
-interface StoredIndex {
+type StoredIndex = {
   /** The embedding route (`EnginedModelRow.id`) every vector here came from; a different route's query vectors are not comparable. */
   route?: string
   files: Record<string, number>
   entries: IndexEntry[]
 }
 
-interface SearchHit {
+type SearchHit = {
   path: string
   /** 1-indexed, inclusive -- what an editor jump-to-line expects. */
   startLine: number

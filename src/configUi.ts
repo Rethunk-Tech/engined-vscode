@@ -1,7 +1,7 @@
 /** `engined: Open Config UI`: asks the `engined --configsvc-url` CLI for the config UI address. No `vscode` import. */
 import { execFile } from 'node:child_process'
 
-export interface CliRun {
+export type CliRun = {
   stdout: string
   stderr: string
   code: number

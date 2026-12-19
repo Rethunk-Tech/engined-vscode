@@ -46,7 +46,7 @@ function imageEventError(data: unknown): string {
 }
 
 /** An inline preview: base64 bytes and the format the door named. */
-export interface ImagePreviewFrame {
+export type ImagePreviewFrame = {
   image: string
   format: 'jpeg' | 'png'
 }
@@ -78,7 +78,7 @@ function imagePreviewPath(outputPath: string, format: ImagePreviewFrame['format'
 }
 
 /** The preview file written for the render in progress, if one has been shown. */
-export interface PreviewFile {
+export type PreviewFile = {
   path: string | undefined
 }
 

@@ -24,7 +24,7 @@ export const ROLE_PATH: Record<ModelRole, string> = {
   rerank: '/openai/v1/rerank',
 }
 
-interface DefaultModelRoleInfo {
+type DefaultModelRoleInfo = {
   role: ModelRole
   /** `engined: Choose Default Models`' role-picker label. */
   chooserLabel: string
@@ -75,7 +75,7 @@ export function qualifyingRows(
   return rows.filter((row) => qualifies(row, role, path))
 }
 
-export interface DefaultModelResolution {
+export type DefaultModelResolution = {
   row: EnginedModelRow | undefined
   /** Set only when `configuredId` was non-empty but is not currently usable for `role`. */
   unusableReason?: string
@@ -124,7 +124,7 @@ export function resolveDefaultModel(
   }
 }
 
-export interface DefaultModelInspect {
+export type DefaultModelInspect = {
   globalValue?: string
   workspaceValue?: string
   workspaceFolderValue?: string

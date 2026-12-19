@@ -8,18 +8,18 @@
 
 import { isLocalEgress } from './status.ts'
 
-export interface SettingWrite {
+export type SettingWrite = {
   readonly key: string
   readonly value: unknown
 }
 
 /** A key's user-scope value before the switch; `undefined` means it was unset. */
-interface SavedSetting {
+type SavedSetting = {
   readonly key: string
   readonly previous: unknown
 }
 
-interface PlanModel {
+type PlanModel = {
   readonly id: string
   readonly name: string
 }
