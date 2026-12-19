@@ -7,7 +7,7 @@
   "license": "MIT",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "engines": {
     "vscode": "^1.146.0"
   },
@@ -579,7 +579,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "@types/vscode": "1.146.0",
     "@vscode/vsce": "^4.1.1",
