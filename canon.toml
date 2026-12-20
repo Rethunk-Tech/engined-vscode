@@ -1,5 +1,5 @@
 reconciled = "canon v0.1.0-poc"
 
 [deviations]
-"ts-biome-00006 correctness/noUndeclaredDependencies src/**" = "the vscode module is provided by the extension host"
-"ts-biome-00006 performance/noNamespaceImport src/**" = "the vscode API is consumed as a namespace"
+"ts-biomejs-biome-00006 correctness/noUndeclaredDependencies src/**" = "the vscode module is provided by the extension host"
+"ts-biomejs-biome-00006 performance/noNamespaceImport src/**" = "the vscode API is consumed as a namespace"
