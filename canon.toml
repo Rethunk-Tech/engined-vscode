@@ -1,4 +1,4 @@
-reconciled = "canon v0.1.0-poc"
+reconciled = "canon v0.1.0"
 
 [deviations]
 "ts-biomejs-biome-00006 correctness/noUndeclaredDependencies src/**" = "the vscode module is provided by the extension host"

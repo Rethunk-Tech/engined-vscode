@@ -579,6 +579,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@rethunk/canon": "^0.1.0",
     "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
     "@types/vscode": "1.146.0",
