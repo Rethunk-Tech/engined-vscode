@@ -142,6 +142,10 @@
         }
       },
       "correctness": {
+        "useUniqueElementIds": {
+          "level": "on",
+          "options": { "excludedComponents": ["AnchorSection"] }
+        },
         "useImportExtensions": "on",
         "noUnresolvedImports": "off",
         "noSolidDestructuredProps": "off",
