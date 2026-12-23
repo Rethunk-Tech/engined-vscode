@@ -1,0 +1,2 @@
+[verify]
+online_gates = ["knip", "vsce"]  # bunx downloads knip and vsce, which the offline pass cannot reach
