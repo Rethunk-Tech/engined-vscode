@@ -6,7 +6,7 @@
       "name": "engined-vscode",
       "devDependencies": {
         "@biomejs/biome": "^2.6.12",
-        "@rethunk/canon": "^0.2.0",
+        "@rethunk/canon": "^0.3.0",
         "@types/bun": "^1.5.0",
         "@types/node": "^26.6.12",
         "@types/vscode": "1.146.0",
@@ -94,7 +94,7 @@
 
     "@napi-rs/keyring-win32-x64-msvc": ["@napi-rs/keyring-win32-x64-msvc@1.3.0", "", { "os": "win32", "cpu": "x64" }, "sha512-4DnCWXwDc0HRKwyRlG5y0VhKZW2tNRQfKKfyj6IX/KWfDNyq9hn4n+GL1auyDcOO/v8PwnhmYo2+rOOqCkvvOg=="],
 
-    "@rethunk/canon": ["@rethunk/canon@0.2.0", "", { "bin": { "canon": "src/cli.ts" } }, "sha512-RrjINlUWJddxctnZ5GXxIJTTTv4UrVslAtmPtJRMgyB5PHPFpKCBefgZd00T2ijhUEpDE7S/Q0VLAi/9qZWhzQ=="],
+    "@rethunk/canon": ["@rethunk/canon@0.3.0", "", { "bin": { "canon": "src/cli.ts" } }, "sha512-GIlR4CkhAYvoOcRk8jwmrLD+5SjkyWR7+6S54TN3dpiqAZjhSJrM4BoeRI2Uh/tThJ0y545coWfKCS0jI3DAhw=="],
 
     "@secretlint/core": ["@secretlint/core@10.2.2", "", { "dependencies": { "@secretlint/profiler": "^10.2.2", "@secretlint/types": "^10.2.2", "debug": "^4.4.1", "structured-source": "^4.0.0" } }, "sha512-6rdwBwLP9+TO3rRjMVW1tX+lQeo5gBbxl1I5F8nh8bgGtKwdlCMhMKsBWzWg1ostxx/tIG7OjZI0/BxsP8bUgw=="],
 
