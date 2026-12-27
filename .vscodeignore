@@ -20,5 +20,4 @@ tmp/**
 .gitleaks.toml
 canon.toml
 knip.json
-osv-scanner.toml
 *.tsbuildinfo
