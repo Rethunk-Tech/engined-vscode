@@ -9,7 +9,7 @@
   "type": "module",
   "packageManager": "bun@1.5.0",
   "engines": {
-    "vscode": "^1.146.0"
+    "vscode": "^1.150.0"
   },
   "categories": [
     "AI",
@@ -582,13 +582,13 @@
     "@rethunk/canon": "^0.4.0",
     "@types/bun": "^1.5.0",
     "@types/node": "^26.6.12",
-    "@types/vscode": "1.146.0",
+    "@types/vscode": "^1.150.0",
     "@vscode/vsce": "^4.1.1",
     "fast-check": "^5.0.1",
     "typescript": "^7.1.2"
   },
+  "icon": "media/icon.png",
   "overrides": {
-    "minimatch": "11.0.27"
-  },
-  "icon": "media/icon.png"
+    "minimatch": "^11.0.27"
+  }
 }
