@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The extension now requires VS Code 1.150 or newer.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added
