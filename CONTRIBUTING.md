@@ -16,7 +16,7 @@ bun run setup-hooks   # lefthook install
 
 ## Source layout
 
-See [AGENTS.md](AGENTS.md) for the file-by-file map and invariants.
+See [AGENTS.md](AGENTS.md) for the source layout and invariants.
 
 ## Testing
 

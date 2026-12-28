@@ -438,7 +438,7 @@ export function emptyListedMessage(kind: 'models' | 'engines', count: number): s
  * and the tooltip lists each busy role. A role's `model`, when the door sends
  * one, is appended on that tooltip line; when the role is queued and nothing
  * is active yet, the same id is also appended on the description (the queue
- * head). An absent `model` adds nothing. A `last_error` on a `failed` or
+ * head). An absent `model` adds nothing. A `last_error` on an
  * `unavailable` engine is appended; an absent field, or the same field on any
  * other state, adds nothing. A `probes` entry with `quality: false` appends
  * `<kind> probe failed` on any state and its address, detail and time on the
