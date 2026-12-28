@@ -45,15 +45,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: stable
-          cache: false
-
       - name: Install gate
-        run: |
-          go install github.com/Rethunk-Tech/rethunk-gate-cli/cmd/gate@v0.14.0
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+        uses: Rethunk-Tech/gh-actions/setup-gate@dcd8d1d8718ba599e0bf9a24d5745bc20e891c7d # v1.40
 
       - name: Set up Bun
         uses: Rethunk-Tech/gh-actions/setup-bun@f0d929d6021298eb90360c8630c208e854957def # v1.39
