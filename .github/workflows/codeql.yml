@@ -4,6 +4,18 @@ name: CodeQL
 
 on:
   pull_request:
+    paths-ignore:
+      [
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CONTRIBUTING.md",
+        "HUMANS.md",
+        "SECURITY.md",
+        "docs/polling.md",
+        "docs/reasoning-effort.md",
+        "docs/tools.md",
+        ".github/pull_request_template.md",
+      ]
     branches: [main]
   schedule:
     - cron: "50 20 * * 6"
